@@ -1183,6 +1183,9 @@
     var sc = $('#cu-scroll'), top = sc ? sc.scrollTop : 0;
     col.innerHTML = st.nivel === 'guiada' ? htmlGuion() + htmlCuaderno() : htmlGuion();
     var sc2 = $('#cu-scroll'); if (sc2) sc2.scrollTop = top;
+    // Si el guion tiene que desplazarse (pantallas bajas), que se vea el paso actual
+    var hg = $('#hoja-guion'), ah = hg && hg.querySelector('li.ahora');
+    if (ah && hg.scrollHeight > hg.clientHeight + 1) hg.scrollTop = Math.max(0, ah.offsetTop - hg.offsetTop - 50);
     if (st.nivel !== 'guiada') return;
     var bg = $('#b-guion'); if (bg) bg.onclick = function () { cu.guionAbierto = !cu.guionAbierto; cu.guionTocado = true; pintarCuaderno(); };
     col.querySelectorAll('input.caja').forEach(function (inp) {
