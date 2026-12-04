@@ -22,7 +22,8 @@
   function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function txt(p, x, y, s, a) { var t = el('text', Object.assign({ x: x, y: y, 'font-family': FAM }, a || {}), p); t.textContent = s; return t; }
   function vaciar(g) { while (g.firstChild) g.removeChild(g.firstChild); }
-  function coma(v, d) { return v.toFixed(d).replace('.', ',').replace('-', '−'); }
+  function coma(v, d) { var x = v.toFixed(d).replace('-', '−'); return i18n.lang === 'en' ? x : x.replace('.', ','); }
+  var _t = i18n.t;
   function num(s) {
     if (s == null) return NaN;
     s = String(s).trim().replace(/\s/g, '').replace('−', '-').replace(',', '.');
@@ -48,7 +49,7 @@
 
   var estados = {};                       // estado de cada muelle usado (deformación)
   function datos() { return st.nivel === 'guiada' ? MUELLES.guiada[st.muelle] : MUELLES.libre[st.muelle]; }
-  function nombreMuelle(id, nivel) { return (nivel || st.nivel) === 'guiada' ? 'Muelle ' + id : 'Muelle n.º ' + id; }
+  function nombreMuelle(id, nivel) { return (nivel || st.nivel) === 'guiada' ? _t('Muelle {id}', { id: id }) : _t('Muelle n.º {id}', { id: id }); }
   function em() {
     var id = st.nivel + ':' + st.muelle;
     if (!estados[id]) { var d = datos(); estados[id] = { l0p: d.l0, huella: null, deformado: false }; }
@@ -303,7 +304,7 @@
     var bx = 768, by = CANTO + 48;
     el('path', { d: 'M' + bx + ' ' + (by - 5) + ' L' + bx + ' ' + (by + 5) + ' M' + bx + ' ' + by + ' L' + (bx + 80) + ' ' + by + ' M' + (bx + 80) + ' ' + (by - 5) + ' L' + (bx + 80) + ' ' + (by + 5), stroke: '#2a3742', 'stroke-width': 1.5, fill: 'none' }, s);
     txt(s, bx + 90, by + 5, '4 cm', { 'font-size': 15, fill: '#2a3742' });
-    txt(s, bx + 40, by + 30, 'Escala real', { 'font-size': 15, 'text-anchor': 'middle', fill: '#2a3742' });
+    txt(s, bx + 40, by + 30, _t('Escala real'), { 'font-size': 15, 'text-anchor': 'middle', fill: '#2a3742' });
 
     // Cartel de g plastificado, sujeto con cinta
     var c = capa.cartel; vaciar(c);
@@ -316,9 +317,9 @@
       el('rect', { x: q[0] - 19, y: cy - 7, width: 38, height: 15, fill: '#ece4c2', opacity: .82, stroke: '#d3c99f', 'stroke-width': .6, transform: 'rotate(' + q[1] + ' ' + q[0] + ' ' + cy + ')' }, g);
       el('rect', { x: q[0] - 19, y: cy - 7, width: 38, height: 4, fill: '#fff', opacity: .35, transform: 'rotate(' + q[1] + ' ' + q[0] + ' ' + cy + ')' }, g);
     });
-    txt(g, cx + 16, cy + 31, 'EN ESTE LABORATORIO', { 'font-size': 15, 'font-weight': 700, 'letter-spacing': 1, fill: '#14202b' });
+    txt(g, cx + 16, cy + 31, _t('EN ESTE LABORATORIO'), { 'font-size': 15, 'font-weight': 700, 'letter-spacing': 1, fill: '#14202b' });
     el('line', { x1: cx + 16, y1: cy + 40, x2: cx + w - 16, y2: cy + 40, stroke: '#14202b', 'stroke-width': 1.4 }, g);
-    txt(g, cx + 16, cy + 63, 'g = 9,80 m/s²', { 'font-size': 17, 'font-weight': 650, fill: '#14202b' });
+    txt(g, cx + 16, cy + 63, _t('g = 9,80 m/s²'), { 'font-size': 17, 'font-weight': 650, fill: '#14202b' });
 
     // Caja de pesas: taco de haya barnizada con una varilla para ensartar los discos
     var cj = capa.caja; vaciar(cj);
@@ -391,8 +392,8 @@
     el('path', { d: 'M' + (px + 24) + ' ' + (yl + 10) + ' L' + (px + 30) + ' ' + (yl + 4) + ' L' + (px + 30) + ' ' + (yl + 10) + ' Z', fill: '#e2b52f' }, g);
     txt(g, px + 16, yl + 5, 'l₀', { 'font-size': 15, 'font-weight': 700, fill: '#14202b', 'text-anchor': 'middle' });
     var pl = capa.placas; vaciar(pl);
-    placa(pl, CAJA, 'Caja de pesas · 10 g');
-    placa(pl, 604, 'Regla · división 1 mm');
+    placa(pl, CAJA, _t('Caja de pesas · 10 g'));
+    placa(pl, 604, _t('Regla · división 1 mm'));
     placa(pl, 398, nombreMuelle(st.muelle));
   }
 
@@ -428,7 +429,7 @@
       el('circle', { cx: x, cy: ty - 9.6, r: 1.5, fill: '#39434b' }, gg);
       txt(gg, x, ty + 6.2, id, { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#14202b' });
     });
-    txt(g, 824, y - 20, st.nivel === 'libre' ? 'Toca uno para colgarlo' : 'Muelles de práctica', { 'text-anchor': 'middle', 'font-size': 15, fill: '#3a4855' });
+    txt(g, 824, y - 20, st.nivel === 'libre' ? _t('Toca uno para colgarlo') : _t('Muelles de práctica'), { 'text-anchor': 'middle', 'font-size': 15, fill: '#3a4855' });
   }
 
   // ===== Dibujo dinámico =====
@@ -457,8 +458,8 @@
     if (e.huella != null && st.nivel === 'guiada') {
       var yh = Y(e.huella);
       el('line', { x1: SX - 34, y1: yh, x2: RUL + 22, y2: yh, stroke: '#6b4200', 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
-      txt(g, SX - 30, yh + 21, 'Hasta aquí bajó', { 'font-size': 15, 'font-weight': 600, fill: '#6b4200', 'text-anchor': 'end' });
-      txt(g, SX - 30, yh + 40, 'al soltarla', { 'font-size': 15, 'font-weight': 600, fill: '#6b4200', 'text-anchor': 'end' });
+      txt(g, SX - 30, yh + 21, _t('Hasta aquí bajó'), { 'font-size': 15, 'font-weight': 600, fill: '#6b4200', 'text-anchor': 'end' });
+      txt(g, SX - 30, yh + 40, _t('al soltarla'), { 'font-size': 15, 'font-weight': 600, fill: '#6b4200', 'text-anchor': 'end' });
     }
     var def = e.deformado ? clamp((e.l0p - d.l0) / 12, .35, 1) : 0;
     var gm0 = el('g', { filter: 'url(#fMuroM)' }, g);
@@ -481,7 +482,7 @@
       var mx = 147, my = 388;
       var gm = el('g', { filter: 'url(#fMano)' }, mn);
       el('rect', { x: mx, y: my, width: 118, height: 50, rx: 8, fill: '#fff', stroke: '#c9d3db' }, gm);
-      txt(gm, mx + 10, my + 20, 'Tu mano nota', { 'font-size': 15, 'font-weight': 600, fill: '#1e2b36' });
+      txt(gm, mx + 10, my + 20, _t('Tu mano nota'), { 'font-size': 15, 'font-weight': 600, fill: '#1e2b36' });
       el('rect', { x: mx + 10, y: my + 30, width: 98, height: 9, rx: 4.5, fill: '#edf1f4', stroke: '#c9d3db' }, gm);
       el('rect', { x: mx + 10, y: my + 30, width: 98 * clamp(fm, 0, 1), height: 9, rx: 4.5, fill: fm > .08 ? '#005a80' : '#17663f' }, gm);
     }
@@ -497,7 +498,7 @@
     var yo = Y(st.ojo), yi = Y(fis.x), xc = RUL + 13, hz = LUPA.r / ZOOM;
     el('line', { x1: EX + 6, y1: R0, x2: EX + 6, y2: Y(210), stroke: '#8a99a6', 'stroke-width': 1.2, 'stroke-dasharray': '2 5' }, g);
     el('line', { x1: RUL + RULW + 34, y1: yo, x2: EX - 17, y2: yo, stroke: '#14202b', 'stroke-width': 1.4, 'stroke-dasharray': '6 4' }, g);
-    var o = el('g', { id: 'ojo', tabindex: 0, role: 'slider', 'aria-label': 'Altura del ojo', 'aria-valuemin': 0, 'aria-valuemax': 210, 'aria-valuenow': st.ojo.toFixed(1), 'aria-valuetext': 'Ojo a ' + coma(st.ojo, 1) + ' mm de la regla' }, g);
+    var o = el('g', { id: 'ojo', tabindex: 0, role: 'slider', 'aria-label': _t('Altura del ojo'), 'aria-valuemin': 0, 'aria-valuemax': 210, 'aria-valuenow': st.ojo.toFixed(1), 'aria-valuetext': _t('Ojo a {v} mm de la regla', { v: coma(st.ojo, 1) }) }, g);
     o.style.cursor = 'ns-resize';
     el('rect', { x: EX - 17, y: yo - 18, width: 46, height: 36, rx: 18, fill: '#fff', stroke: '#005a80', 'stroke-width': 2 }, o);
     el('path', { d: 'M' + (EX - 9) + ' ' + yo + ' Q' + (EX + 6) + ' ' + (yo - 12) + ' ' + (EX + 21) + ' ' + yo + ' Q' + (EX + 6) + ' ' + (yo + 12) + ' ' + (EX - 9) + ' ' + yo + ' Z', fill: '#fff', stroke: '#14202b', 'stroke-width': 1.7 }, o);
@@ -540,7 +541,7 @@
     el('circle', { cx: LUPA.x, cy: LUPA.y, r: LUPA.r + .6, fill: 'none', stroke: '#3a4650', 'stroke-width': 1.8 }, L);
     el('path', { d: 'M' + (LUPA.x - LUPA.r * .78) + ' ' + (LUPA.y - LUPA.r * .5) + ' A' + (LUPA.r - 9) + ' ' + (LUPA.r - 9) + ' 0 0 1 ' + (LUPA.x - LUPA.r * .2) + ' ' + (LUPA.y - LUPA.r + 12), fill: 'none', stroke: '#fff', 'stroke-width': 3.5, opacity: .8, 'stroke-linecap': 'round' }, L);
     el('path', { d: 'M' + (LUPA.x + LUPA.r * .62) + ' ' + (LUPA.y + LUPA.r * .68) + ' A' + (LUPA.r - 9) + ' ' + (LUPA.r - 9) + ' 0 0 1 ' + (LUPA.x + LUPA.r * .36) + ' ' + (LUPA.y + LUPA.r * .85), fill: 'none', stroke: '#fff', 'stroke-width': 2, opacity: .5, 'stroke-linecap': 'round' }, L);
-    txt(L, LUPA.x, LUPA.y - LUPA.r - 18, 'VISTA AMPLIADA ×5', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, 'letter-spacing': 1.5, fill: '#14202b' });
+    txt(L, LUPA.x, LUPA.y - LUPA.r - 18, _t('VISTA AMPLIADA ×5'), { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, 'letter-spacing': 1.5, fill: '#14202b' });
   }
   function lecturaAparente() { return fis.x + (fis.x - st.ojo) * SEP_INDICE / DIST_LECTURA; }
 
@@ -562,10 +563,10 @@
   function actualizarChip() {
     var t = '', mal = false, e = em();
     if (st.nivel === 'guiada') {
-      if (e.deformado && fis.carga === 'nada') { t = '⚠ El índice no vuelve a l₀'; mal = true; }
-      else if (e.deformado) { t = '⚠ Ha pasado su límite elástico'; mal = true; }
-      else if (fis.carga !== 'nada' && fis.mano == null && !fis.anim && amplitud() >= 0.15) { t = '⚠ Oscila: espera o sujétalo'; mal = true; }
-      else if (Math.abs(st.ojo - fis.x) < 2) t = '✓ Ojo a la altura del índice';
+      if (e.deformado && fis.carga === 'nada') { t = _t('⚠ El índice no vuelve a l₀'); mal = true; }
+      else if (e.deformado) { t = _t('⚠ Ha pasado su límite elástico'); mal = true; }
+      else if (fis.carga !== 'nada' && fis.mano == null && !fis.anim && amplitud() >= 0.15) { t = _t('⚠ Oscila: espera o sujétalo'); mal = true; }
+      else if (Math.abs(st.ojo - fis.x) < 2) t = _t('✓ Ojo a la altura del índice');
     }
     if (chip.textContent !== t || chip.classList.contains('mal') !== mal) { chip.textContent = t; chip.classList.toggle('mal', mal); }
     chip.hidden = !t;
@@ -615,8 +616,8 @@
     if (st.nivel !== 'guiada') return;
     setTimeout(function () {
       var e = em();
-      tecnico('mal', 'El muelle ha bajado hasta ' + coma(e.huella, 0) + ' mm y ha pasado su límite elástico: ya no volverá a l₀ y sus medidas no valen. Pide un muelle nuevo.');
-      anunciar('El muelle se ha deformado: ha pasado su límite elástico.');
+      tecnico('mal', _t('El muelle ha bajado hasta {v} mm y ha pasado su límite elástico: ya no volverá a l₀ y sus medidas no valen. Pide un muelle nuevo.', { v: coma(e.huella, 0) }));
+      anunciar(_t('El muelle se ha deformado: ha pasado su límite elástico.'));
       pintarCuaderno();
     }, 900);
   }
@@ -630,36 +631,36 @@
     if (fis.carga !== 'nada' || fis.portaEn !== 'caja') return;
     fis.carga = 'porta'; fis.portaEn = 'muelle'; fis.x = em().l0p;
     moverSuave(xEq(), function () { cu && (cu.colgado = true); pintarTodo(); });
-    pintarTodo(); anunciar('Portapesas colgado con suavidad.');
+    pintarTodo(); anunciar(_t('Portapesas colgado con suavidad.'));
   }
   function masPesa() {
     if (fis.carga === 'nada') return colgarPortaSuave();
     if (fis.carga !== 'porta' || fis.n >= DISCOS) return;
     fis.n++; moverSuave(xEq(), pintarTodo); pintarTodo();
-    anunciar('Pesa añadida. Cuelgan ' + masaCarga() + ' g.');
+    anunciar(_t('Pesa añadida. Cuelgan {m} g.', { m: masaCarga() }));
   }
   function menosPesa() {
     if (fis.carga !== 'porta') return;
-    if (fis.n > 0) { fis.n--; moverSuave(xEq(), pintarTodo); anunciar('Pesa quitada. Cuelgan ' + masaCarga() + ' g.'); }
-    else { moverSuave(em().l0p, function () { fis.carga = 'nada'; fis.portaEn = 'caja'; pintarTodo(); }); anunciar('Portapesas descolgado.'); }
+    if (fis.n > 0) { fis.n--; moverSuave(xEq(), pintarTodo); anunciar(_t('Pesa quitada. Cuelgan {m} g.', { m: masaCarga() })); }
+    else { moverSuave(em().l0p, function () { fis.carga = 'nada'; fis.portaEn = 'caja'; pintarTodo(); }); anunciar(_t('Portapesas descolgado.')); }
     pintarTodo();
   }
   function objetoBoton() {
-    if (fis.carga === 'obj') { moverSuave(em().l0p, function () { fis.carga = 'nada'; fis.objEn = 'mesa'; pintarTodo(); }); anunciar('Objeto descolgado.'); }
-    else if (fis.carga === 'nada') { fis.carga = 'obj'; fis.objEn = 'muelle'; fis.x = em().l0p; moverSuave(xEq(), pintarTodo); anunciar('Objeto misterioso colgado con suavidad.'); }
+    if (fis.carga === 'obj') { moverSuave(em().l0p, function () { fis.carga = 'nada'; fis.objEn = 'mesa'; pintarTodo(); }); anunciar(_t('Objeto descolgado.')); }
+    else if (fis.carga === 'nada') { fis.carga = 'obj'; fis.objEn = 'muelle'; fis.x = em().l0p; moverSuave(xEq(), pintarTodo); anunciar(_t('Objeto misterioso colgado con suavidad.')); }
     pintarTodo();
   }
-  function sujetar() { if (fis.carga !== 'nada') { fis.sujetar = .5; despertar(); anunciar('Frenas la carga con la mano hasta que deja de oscilar.'); } }
+  function sujetar() { if (fis.carga !== 'nada') { fis.sujetar = .5; despertar(); anunciar(_t('Frenas la carga con la mano hasta que deja de oscilar.')); } }
 
   // ===== Mandos =====
   var mandos = $('#mandos');
   function pintarMandos() {
     var h = '';
-    var mas = fis.carga === 'nada' ? (fis.portaEn === 'caja' ? 'Colgar portapesas' : '') : '+ Pesa';
+    var mas = fis.carga === 'nada' ? (fis.portaEn === 'caja' ? _t('Colgar portapesas') : '') : _t('+ Pesa');
     var g1 = '<div class="mandos" data-cx="168"><button class="bot" id="m-mas"' + (fis.carga === 'obj' || (fis.carga === 'porta' && fis.n >= DISCOS) ? ' disabled' : '') + '>' + mas + '</button>' +
-      '<button class="bot" id="m-menos"' + (fis.carga !== 'porta' ? ' disabled' : '') + '>' + (fis.carga === 'porta' && fis.n === 0 ? 'Descolgar' : '− Pesa') + '</button></div>';
-    var g2 = '<div class="mandos" data-cx="398"><button class="bot" id="m-sujetar"' + (fis.carga === 'nada' ? ' disabled' : '') + '>Sujetar</button></div>';
-    var g3 = objetoDisponible() ? '<div class="mandos" data-cx="604"><button class="bot" id="m-obj"' + (fis.carga === 'porta' ? ' disabled' : '') + '>' + (fis.carga === 'obj' ? 'Descolgar objeto' : 'Colgar objeto ?') + '</button></div>' : '';
+      '<button class="bot" id="m-menos"' + (fis.carga !== 'porta' ? ' disabled' : '') + '>' + (fis.carga === 'porta' && fis.n === 0 ? _t('Descolgar') : _t('− Pesa')) + '</button></div>';
+    var g2 = '<div class="mandos" data-cx="398"><button class="bot" id="m-sujetar"' + (fis.carga === 'nada' ? ' disabled' : '') + '>' + _t('Sujetar') + '</button></div>';
+    var g3 = objetoDisponible() ? '<div class="mandos" data-cx="604"><button class="bot" id="m-obj"' + (fis.carga === 'porta' ? ' disabled' : '') + '>' + (fis.carga === 'obj' ? _t('Descolgar objeto') : _t('Colgar objeto ?')) + '</button></div>' : '';
     h = g1 + g2 + g3;
     if (mandos.innerHTML !== h) {
       var foco = document.activeElement && document.activeElement.id;
@@ -702,15 +703,15 @@
       fis.mano = fis.x;
     }
     else if (fis.n < DISCOS && Math.abs(p.x - PILA) < 34 && p.y > YT - 12 - 4.4 * (DISCOS - fis.n) - 16 && p.y < APOYO) {
-      if (fis.carga === 'obj') { tecnicoBanco('Quita antes el objeto: las pesas van en el portapesas.'); return; }
+      if (fis.carga === 'obj') { tecnicoBanco(_t('Quita antes el objeto: las pesas van en el portapesas.')); return; }
       arrastre = { tipo: 'disco', p: p };
     }
     else if (fis.portaEn === 'caja' && Math.abs(p.x - PORTA_CAJA) < 32 && p.y > YT - 132 && p.y < APOYO) {
-      if (fis.carga === 'obj') { tecnicoBanco('Descuelga antes el objeto misterioso.'); return; }
+      if (fis.carga === 'obj') { tecnicoBanco(_t('Descuelga antes el objeto misterioso.')); return; }
       arrastre = { tipo: 'porta', p: p }; fis.portaEn = 'mano';
     }
     else if (objetoDisponible() && fis.objEn === 'mesa' && Math.abs(p.x - OBJ_X) < 30 && p.y > APOYO - 80 && p.y < APOYO) {
-      if (fis.carga === 'porta') { tecnicoBanco('Descuelga antes el portapesas para colgar el objeto.'); return; }
+      if (fis.carga === 'porta') { tecnicoBanco(_t('Descuelga antes el portapesas para colgar el objeto.')); return; }
       arrastre = { tipo: 'obj', p: p }; fis.objEn = 'mano';
     }
     if (arrastre) { svg.setPointerCapture(ev.pointerId); ev.preventDefault(); despertar(); }
@@ -812,30 +813,30 @@
     var c = cu.l[i], f = FILAS[i], v = num(c.v);
     c.ok = false; c.rara = false;
     if (c.v === '') return;
-    if (isNaN(v)) return tecnico('mal', 'Escribe solo el número, en milímetros (por ejemplo, 70,5).');
-    if (Math.abs(v * 2 - Math.round(v * 2)) > 1e-6) return tecnico('mal', 'Con una regla de 1 mm se aprecia, como mucho, medio milímetro: termina en ,0 o en ,5.');
+    if (isNaN(v)) return tecnico('mal', _t('Escribe solo el número, en milímetros (por ejemplo, 70,5).'));
+    if (Math.abs(v * 2 - Math.round(v * 2)) > 1e-6) return tecnico('mal', _t('Con una regla de 1 mm se aprecia, como mucho, medio milímetro: termina en ,0 o en ,5.'));
     var e = em();
-    if (e.deformado && f.t !== 'des') { c.rara = true; return tecnico('mal', 'Este muelle está deformado: sus medidas ya no valen. Pide un muelle nuevo.'); }
+    if (e.deformado && f.t !== 'des') { c.rara = true; return tecnico('mal', _t('Este muelle está deformado: sus medidas ya no valen. Pide un muelle nuevo.')); }
     var cargaOk = f.m === 0 ? fis.carga === 'nada' : (fis.carga === 'porta' && masaCarga() === f.m);
     if (!cargaOk) {
-      var ahora = fis.carga === 'nada' ? 'no cuelga nada' : fis.carga === 'obj' ? 'cuelga el objeto misterioso' : 'cuelgan ' + masaCarga() + ' g';
+      var ahora = fis.carga === 'nada' ? _t('no cuelga nada') : fis.carga === 'obj' ? _t('cuelga el objeto misterioso') : _t('cuelgan {m} g', { m: masaCarga() });
       c.rara = true;
-      return tecnico('mal', 'Esta fila es de ' + (f.m ? f.m + ' g' : 'sin carga') + ', pero ahora ' + ahora + (f.m ? '. Recuerda que el portapesas cuenta: 10 g.' : '.'));
+      return tecnico('mal', _t('Esta fila es de {f}, pero ahora {ahora}.', { f: f.m ? f.m + ' g' : _t('sin carga'), ahora: ahora }) + (f.m ? ' ' + _t('Recuerda que el portapesas cuenta: 10 g.') : ''));
     }
-    if (fis.anim || fis.mano != null || amplitud() >= 0.15) { c.rara = true; return tecnico('mal', 'El índice aún se mueve: espera a que deje de oscilar, o tócalo para frenarlo con la mano, y vuelve a leer.'); }
+    if (fis.anim || fis.mano != null || amplitud() >= 0.15) { c.rara = true; return tecnico('mal', _t('El índice aún se mueve: espera a que deje de oscilar, o tócalo para frenarlo con la mano, y vuelve a leer.')); }
     var real = lVerdadera(f.m), ojo = st.ojo - fis.x, ap = lecturaAparente();
     if (Math.abs(v - real) <= 0.75) {
       c.ok = true;
       if (Math.abs(ojo) < 2) cu.ojoBien = true;
-      if (f.t === 'des' && e.deformado) { c.rara = true; return tecnico('mal', 'Bien leído, pero no vuelve a l₀ (' + coma(datos().l0, 1) + ' mm): el muelle se ha deformado. Pide un muelle nuevo y repite.'); }
-      if (f.t === 'des') return tecnico('bien', 'Vuelve a l₀: el muelle no se ha deformado. Todas tus medidas valen.');
-      if (Math.abs(ojo) >= 2) return tecnico('bien', 'Válida, aunque tenías el ojo ' + coma(Math.abs(ojo), 0) + ' mm más ' + (ojo < 0 ? 'alto' : 'bajo') + ' que el índice. Ponlo a su altura para no arrastrar paralaje.');
+      if (f.t === 'des' && e.deformado) { c.rara = true; return tecnico('mal', _t('Bien leído, pero no vuelve a l₀ ({v} mm): el muelle se ha deformado. Pide un muelle nuevo y repite.', { v: coma(datos().l0, 1) })); }
+      if (f.t === 'des') return tecnico('bien', _t('Vuelve a l₀: el muelle no se ha deformado. Todas tus medidas valen.'));
+      if (Math.abs(ojo) >= 2) return tecnico('bien', _t(ojo < 0 ? 'Válida, aunque tenías el ojo {v} mm más alto que el índice. Ponlo a su altura para no arrastrar paralaje.' : 'Válida, aunque tenías el ojo {v} mm más bajo que el índice. Ponlo a su altura para no arrastrar paralaje.', { v: coma(Math.abs(ojo), 0) }));
       var a = Math.floor(real), b = a + 1;
-      return tecnico('bien', 'Válida: entre ' + a + ' y ' + b + ' valen ' + a + ', ' + a + ',5 o ' + b + '.');
+      return tecnico('bien', _t('Válida: entre {a} y {b} valen {a}, {a},5 o {b}.', { a: a, b: b }));
     }
     c.rara = true;
-    if (Math.abs(ojo) >= 2 && Math.abs(v - ap) < Math.abs(v - real)) return tecnico('mal', 'Has leído con el ojo más ' + (ojo < 0 ? 'alto' : 'bajo') + ' que el índice: desde ahí se ve otra raya (paralaje). Mueve el ojo hasta su altura.');
-    return tecnico('mal', 'No coincide con lo que marca el índice. Mira la vista ampliada con el ojo a la altura del índice.');
+    if (Math.abs(ojo) >= 2 && Math.abs(v - ap) < Math.abs(v - real)) return tecnico('mal', _t(ojo < 0 ? 'Has leído con el ojo más alto que el índice: desde ahí se ve otra raya (paralaje). Mueve el ojo hasta su altura.' : 'Has leído con el ojo más bajo que el índice: desde ahí se ve otra raya (paralaje). Mueve el ojo hasta su altura.'));
+    return tecnico('mal', _t('No coincide con lo que marca el índice. Mira la vista ampliada con el ojo a la altura del índice.'));
   }
   function lDe(i) { return cu.l[i].ok ? num(cu.l[i].v) : NaN; }
   function dlDe(i) { return cu.dl[i].ok ? num(cu.dl[i].v) : NaN; }
@@ -843,28 +844,28 @@
   function comprobarDl(i) {
     var c = cu.dl[i], v = num(c.v); c.ok = false; c.rara = false;
     if (c.v === '') return;
-    if (!cu.l[0].ok || !cu.l[i].ok) { c.rara = true; return tecnico('mal', 'Primero apunta l₀ y l de esta fila.'); }
-    if (isNaN(v)) { c.rara = true; return tecnico('mal', 'Escribe solo el número, en milímetros.'); }
+    if (!cu.l[0].ok || !cu.l[i].ok) { c.rara = true; return tecnico('mal', _t('Primero apunta l₀ y l de esta fila.')); }
+    if (isNaN(v)) { c.rara = true; return tecnico('mal', _t('Escribe solo el número, en milímetros.')); }
     var bien = lDe(i) - lDe(0);
-    if (Math.abs(v - bien) < 0.06) { c.ok = true; return tecnico('bien', 'Δl correcto: ' + coma(bien, 1) + ' mm.'); }
+    if (Math.abs(v - bien) < 0.06) { c.ok = true; return tecnico('bien', _t('Δl correcto: {v} mm.', { v: coma(bien, 1) })); }
     c.rara = true;
-    if (Math.abs(v - lDe(i)) < 0.06) return tecnico('mal', 'Eso es la posición l, no el alargamiento. Δl = l − l₀.');
-    return tecnico('mal', 'Revisa la resta: Δl = l − l₀ = ' + cu.l[i].v + ' − ' + cu.l[0].v + '.');
+    if (Math.abs(v - lDe(i)) < 0.06) return tecnico('mal', _t('Eso es la posición l, no el alargamiento. Δl = l − l₀.'));
+    return tecnico('mal', _t('Revisa la resta: Δl = l − l₀ = {a} − {b}.', { a: cu.l[i].v, b: cu.l[0].v }));
   }
   function comprobarF(i) {
     var c = cu.F[i], v = num(c.v), m = FILAS[i].m; c.ok = false; c.rara = false;
     if (c.v === '') return;
-    if (isNaN(v)) { c.rara = true; return tecnico('mal', 'Escribe solo el número, en newtons.'); }
+    if (isNaN(v)) { c.rara = true; return tecnico('mal', _t('Escribe solo el número, en newtons.')); }
     var bien = m / 1000 * G;
     if (Math.abs(v - bien) < 0.0006) {
-      if (decimales(c.v) < 3) { c.rara = true; return tecnico('mal', 'El valor es bueno, pero la masa se conoce con ± 0,1 g: escribe tres decimales (' + coma(bien, 3) + ').'); }
-      c.ok = true; return tecnico('bien', 'F = m · g = ' + coma(m / 1000, 3) + ' kg · 9,80 m/s² = ' + coma(bien, 3) + ' N.');
+      if (decimales(c.v) < 3) { c.rara = true; return tecnico('mal', _t('El valor es bueno, pero la masa se conoce con ± 0,1 g: escribe tres decimales ({v}).', { v: coma(bien, 3) })); }
+      c.ok = true; return tecnico('bien', _t('F = m · g = {m} kg · 9,80 m/s² = {F} N.', { m: coma(m / 1000, 3), F: coma(bien, 3) }));
     }
     c.rara = true;
-    if (Math.abs(v - m * G) < 0.6) return tecnico('mal', 'Has usado la masa en gramos. Pásala a kilogramos: ' + m + ' g = ' + coma(m / 1000, 3) + ' kg.');
-    if (Math.abs(v - m / 1000) < 0.0006) return tecnico('mal', 'Eso es la masa en kilogramos. La fuerza es el peso: F = m · g.');
-    if (Math.abs(v - m / 100 * G) < 0.006 || Math.abs(v - m / 10 * G) < 0.06) return tecnico('mal', 'Revisa el paso de gramos a kilogramos: 1 kg = 1000 g.');
-    return tecnico('mal', 'Revisa la cuenta: F = m · g, con m en kilogramos.');
+    if (Math.abs(v - m * G) < 0.6) return tecnico('mal', _t('Has usado la masa en gramos. Pásala a kilogramos: {g} g = {kg} kg.', { g: m, kg: coma(m / 1000, 3) }));
+    if (Math.abs(v - m / 1000) < 0.0006) return tecnico('mal', _t('Eso es la masa en kilogramos. La fuerza es el peso: F = m · g.'));
+    if (Math.abs(v - m / 100 * G) < 0.006 || Math.abs(v - m / 10 * G) < 0.06) return tecnico('mal', _t('Revisa el paso de gramos a kilogramos: 1 kg = 1000 g.'));
+    return tecnico('mal', _t('Revisa la cuenta: F = m · g, con m en kilogramos.'));
   }
 
   // ===== Pasos del guion (Guiada) =====
@@ -902,25 +903,25 @@
   function htmlGuion() {
     var pasos = st.curso === 'bach' ? pasosBach() : PASOS;
     if (st.nivel === 'libre') {
-      return '<section class="hoja libre" id="hoja-guion"><div class="cab"><h2>Práctica libre</h2><span class="nota">' + nombreMuelle(st.muelle) + '</span></div>' +
-        '<div class="obj"><b>Objetivo:</b> hallar la constante elástica k de tu muelle y decir cuánto te fías del resultado.</div>' +
-        '<ol class="proc">' + pasos.map(function (p, i) { return '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>'; }).join('') + '</ol></section>' +
-        '<section class="hoja crece" id="hoja-cuaderno"><div class="cab"><h2>Tu hoja</h2><span class="nota">Aquí no se corrige</span></div><div class="scroll">' +
-        '<p class="obj">Apunta tus medidas y cálculos en el guion en papel. Lo corrige tu profesor o profesora con la clave de los muelles.</p>' +
-        '<p class="obj"><b>Cómo se maneja:</b> todo se arrastra, como en el laboratorio. Lleva el portapesas al gancho y bájalo con la mano; añade o quita discos de uno en uno; toca la carga para frenarla.</p>' +
-        '<p class="obj"><b>Para comparar:</b> toca un muelle de la regleta para colgarlo en su lugar y pon la misma carga. ¿Cuál se estira más? ¿Cuál tiene la k mayor?</p>' +
-        '<p class="obj"><b>Objeto misterioso:</b> cuando tengas k, cuélgalo y halla su masa usando el muelle como dinamómetro.</p>' +
-        '<p class="obj"><b>Cuidado:</b> si sueltas la carga de golpe, el muelle baja el doble y puede pasar su límite elástico. Si se deforma, pide otro igual con ↺.</p>' +
-        '<p class="obj">Datos del laboratorio: discos y portapesas de 10,0 ± 0,1 g; regla de 1 mm; g = 9,80 m/s².</p></div></section>';
+      return '<section class="hoja libre" id="hoja-guion"><div class="cab"><h2>' + _t('Práctica libre') + '</h2><span class="nota">' + nombreMuelle(st.muelle) + '</span></div>' +
+        '<div class="obj">' + _t('<b>Objetivo:</b> hallar la constante elástica k de tu muelle y decir cuánto te fías del resultado.') + '</div>' +
+        '<ol class="proc">' + pasos.map(function (p, i) { return '<li><i>' + (i + 1) + '</i>' + _t(p[0]) + '</li>'; }).join('') + '</ol></section>' +
+        '<section class="hoja crece" id="hoja-cuaderno"><div class="cab"><h2>' + _t('Tu hoja') + '</h2><span class="nota">' + _t('Aquí no se corrige') + '</span></div><div class="scroll">' +
+        '<p class="obj">' + _t('Apunta tus medidas y cálculos en el guion en papel. Lo corrige tu profesor o profesora con la clave de los muelles.') + '</p>' +
+        '<p class="obj">' + _t('<b>Cómo se maneja:</b> todo se arrastra, como en el laboratorio. Lleva el portapesas al gancho y bájalo con la mano; añade o quita discos de uno en uno; toca la carga para frenarla.') + '</p>' +
+        '<p class="obj">' + _t('<b>Para comparar:</b> toca un muelle de la regleta para colgarlo en su lugar y pon la misma carga. ¿Cuál se estira más? ¿Cuál tiene la k mayor?') + '</p>' +
+        '<p class="obj">' + _t('<b>Objeto misterioso:</b> cuando tengas k, cuélgalo y halla su masa usando el muelle como dinamómetro.') + '</p>' +
+        '<p class="obj">' + _t('<b>Cuidado:</b> si sueltas la carga de golpe, el muelle baja el doble y puede pasar su límite elástico. Si se deforma, pide otro igual con ↺.') + '</p>' +
+        '<p class="obj">' + _t('Datos del laboratorio: discos y portapesas de 10,0 ± 0,1 g; regla de 1 mm; g = 9,80 m/s².') + '</p></div></section>';
     }
     var a = pasoActual();
     if (a >= 6 && !cu.guionTocado) cu.guionAbierto = false;
-    var cab = '<button class="cab" id="b-guion" aria-expanded="' + cu.guionAbierto + '"><h2>Guion de la práctica</h2><span class="nota"' + (a >= 8 ? ' style="color:var(--bien);font-weight:650"' : '') + '>' + (a >= 8 ? '✓ 8 de 8' : 'Paso ' + (a + 1) + ' de 8') + ' ' + (cu.guionAbierto ? '▴' : '▾') + '</span></button>';
+    var cab = '<button class="cab" id="b-guion" aria-expanded="' + cu.guionAbierto + '"><h2>' + _t('Guion de la práctica') + '</h2><span class="nota"' + (a >= 8 ? ' style="color:var(--bien);font-weight:650"' : '') + '>' + (a >= 8 ? _t('✓ 8 de 8') : _t('Paso {n} de 8', { n: a + 1 })) + ' ' + (cu.guionAbierto ? '▴' : '▾') + '</span></button>';
     if (!cu.guionAbierto) return '<section class="hoja cerrada" id="hoja-guion">' + cab + '</section>';
     return '<section class="hoja" id="hoja-guion">' + cab +
-      '<div class="obj"><b>Objetivo:</b> hallar la constante elástica k del muelle.</div>' +
+      '<div class="obj">' + _t('<b>Objetivo:</b> hallar la constante elástica k del muelle.') + '</div>' +
       '<ol class="proc">' + pasos.map(function (p, i) {
-        return i < a ? '<li class="hecho"><i>✓</i>' + p[0] + '</li>' : i === a ? '<li class="ahora"><i>' + (i + 1) + '</i><div><b>' + p[0] + '</b><span>' + p[1] + '</span></div></li>' : '<li><i>' + (i + 1) + '</i>' + p[0] + '</li>';
+        return i < a ? '<li class="hecho"><i>✓</i>' + _t(p[0]) + '</li>' : i === a ? '<li class="ahora"><i>' + (i + 1) + '</i><div><b>' + _t(p[0]) + '</b><span>' + _t(p[1]) + '</span></div></li>' : '<li><i>' + (i + 1) + '</i>' + _t(p[0]) + '</li>';
       }).join('') + '</ol></section>';
   }
 
@@ -930,22 +931,22 @@
   }
   function htmlCuaderno() {
     var bach = st.curso === 'bach';
-    var h = '<section class="hoja crece" id="hoja-cuaderno"><div class="cab"><h2>Cuaderno</h2><span class="nota">' + (pasoActual() >= 6 ? nombreMuelle(st.muelle) + ' · g = 9,80 m/s²' : 'Tú escribes; el técnico revisa') + '</span></div>';
+    var h = '<section class="hoja crece" id="hoja-cuaderno"><div class="cab"><h2>' + _t('Cuaderno') + '</h2><span class="nota">' + (pasoActual() >= 6 ? nombreMuelle(st.muelle) + ' · ' + _t('g = 9,80 m/s²') : _t('Tú escribes; el técnico revisa')) + '</span></div>';
     if (cu.tecnico) h += '<p class="tecnico ' + (cu.tecnico.tipo === 'bien' ? '' : cu.tecnico.tipo) + '" role="status">' + cu.tecnico.s + '</p>';
     h += '<div class="scroll" id="cu-scroll"><table class="cu"><tr><th>m<small>g</small></th><th>l<small>' + (bach ? 'mm' : '± 0,5 mm') + '</small></th><th>Δl = l − l₀<small>' + (bach ? 'mm' : '± 1 mm') + '</small></th><th>F = m · g<small>N</small></th></tr>';
     if (bach) h += '<tr class="inc"><td>± 0,1</td><td>± 0,5</td><td>± 0,7</td><td>± 0,001</td></tr>';
     FILAS.forEach(function (f, i) {
-      var etiqueta = f.t === 'des' ? '0 <span class="nota">al final</span>' : f.m;
+      var etiqueta = f.t === 'des' ? '0 <span class="nota">' + _t('al final') + '</span>' : f.m;
       if (f.t === 'l0') h += '<tr><td>' + etiqueta + '</td><td>' + caja('l-' + i, cu.l[i]) + '</td><td class="nota">l₀</td><td></td></tr>';
-      else if (f.t === 'des') h += '<tr><td>' + etiqueta + '</td><td>' + caja('l-' + i, cu.l[i]) + '</td><td class="nota" colspan="2">¿vuelve a l₀?</td></tr>';
+      else if (f.t === 'des') h += '<tr><td>' + etiqueta + '</td><td>' + caja('l-' + i, cu.l[i]) + '</td><td class="nota" colspan="2">' + _t('¿vuelve a l₀?') + '</td></tr>';
       else h += '<tr><td>' + etiqueta + '</td><td>' + caja('l-' + i, cu.l[i]) + '</td><td>' + caja('dl-' + i, cu.dl[i]) + '</td><td>' + caja('F-' + i, cu.F[i]) + '</td></tr>';
     });
     h += '</table>';
     if (calculosHechos()) h += htmlGrafica();
     if (calculosHechos() && graficaHecha()) h += htmlK();
     if (kHecha()) h += htmlReto();
-    h += '</div><div class="pie"><span class="nota">El portapesas cuenta: 10 g</span>' +
-      (em().deformado ? '<button class="bot lleno" id="b-nuevo">↺ Muelle nuevo</button>' : '<button class="bot" id="b-csv">⤓ Exportar CSV</button>') + '</div></section>';
+    h += '</div><div class="pie"><span class="nota">' + _t('El portapesas cuenta: 10 g') + '</span>' +
+      (em().deformado ? '<button class="bot lleno" id="b-nuevo">' + _t('↺ Muelle nuevo') + '</button>' : '<button class="bot" id="b-csv">' + _t('⤓ Exportar CSV') + '</button>') + '</div></section>';
     return h;
   }
 
@@ -971,13 +972,13 @@
     return { a: a, b: b, ub: sEf * Math.sqrt(n / D), ua: sEf * Math.sqrt(sxx / D) };
   }
   function htmlGrafica() {
-    var bach = st.curso === 'bach', R = rangos(), h = '<div class="sub">Gráfica F–Δl</div><div class="graf' + (cu.grafGrande ? ' grande' : '') + '" id="graf"><button class="bot amp" id="b-ampliar">' + (cu.grafGrande ? '✕ Cerrar' : '⤢ Ampliar') + '</button>';
-    h += '<svg viewBox="0 0 ' + GR.w + ' ' + GR.h + '" id="graf-svg" tabindex="0" role="application" aria-label="Papel milimetrado de la gráfica F frente a Δl">' + svgGrafica(R) + '</svg>';
+    var bach = st.curso === 'bach', R = rangos(), h = '<div class="sub">' + _t('Gráfica F–Δl') + '</div><div class="graf' + (cu.grafGrande ? ' grande' : '') + '" id="graf"><button class="bot amp" id="b-ampliar">' + (cu.grafGrande ? _t('✕ Cerrar') : _t('⤢ Ampliar')) + '</button>';
+    h += '<svg viewBox="0 0 ' + GR.w + ' ' + GR.h + '" id="graf-svg" tabindex="0" role="application" aria-label="' + _t('Papel milimetrado de la gráfica F frente a Δl') + '">' + svgGrafica(R) + '</svg>';
     if (!bach) {
       var nxt = cu.puntos.length;
-      if (nxt < 5) h += '<p class="ayuda">Toca el papel para colocar el punto de <b>' + FILAS[nxt + 1].m + ' g</b> (Δl = ' + cu.dl[nxt + 1].v + ' mm; F = ' + cu.F[nxt + 1].v + ' N). Con el teclado: flechas y Intro.</p>';
-      else if (!cu.rectaOk) h += '<p class="ayuda">Gira la recta desde su extremo (o con las flechas) hasta que pase lo más cerca posible de todos los puntos.</p><div class="linea-k"><button class="bot" id="b-recta">Comprobar la recta</button></div>';
-    } else if (!cu.ajuste) h += '<div class="linea-k"><button class="bot" id="b-ajuste">Ajustar por mínimos cuadrados</button></div>';
+      if (nxt < 5) h += '<p class="ayuda">' + _t('Toca el papel para colocar el punto de <b>{m} g</b> (Δl = {dl} mm; F = {F} N). Con el teclado: flechas y Intro.', { m: FILAS[nxt + 1].m, dl: cu.dl[nxt + 1].v, F: cu.F[nxt + 1].v }) + '</p>';
+      else if (!cu.rectaOk) h += '<p class="ayuda">' + _t('Gira la recta desde su extremo (o con las flechas) hasta que pase lo más cerca posible de todos los puntos.') + '</p><div class="linea-k"><button class="bot" id="b-recta">' + _t('Comprobar la recta') + '</button></div>';
+    } else if (!cu.ajuste) h += '<div class="linea-k"><button class="bot" id="b-ajuste">' + _t('Ajustar por mínimos cuadrados') + '</button></div>';
     h += '</div>';
     return h;
   }
@@ -992,7 +993,7 @@
     for (v = 0; v <= R.xm; v += (R.xm > 60 ? 20 : 10)) s += '<text x="' + gx(v, R) + '" y="' + (y0 + 17) + '" text-anchor="middle" font-size="15" fill="#3a4855">' + v + '</text>';
     for (v = 0; v <= R.ym + 1e-9; v += .4) s += '<text x="' + (x0 - 7) + '" y="' + (gy(v, R) + 5) + '" text-anchor="end" font-size="15" fill="#3a4855">' + (v ? coma(v, 1) : '0') + '</text>';
     s += '<path d="M' + x0 + ' ' + y1 + ' L' + x0 + ' ' + y0 + ' L' + x1 + ' ' + y0 + '" fill="none" stroke="#14202b" stroke-width="1.3"/>';
-    s += '<text x="' + ((x0 + x1) / 2) + '" y="' + (GR.h - 5) + '" text-anchor="middle" font-size="15" font-weight="650" fill="#14202b">Δl (mm)</text>';
+    s += '<text x="' + ((x0 + x1) / 2) + '" y="' + (GR.h - 5) + '" text-anchor="middle" font-size="15" font-weight="650" fill="#14202b">' + _t('Δl (mm)') + '</text>';
     s += '<text x="' + (x0 + 8) + '" y="' + (GR.mt + 14) + '" font-size="15" font-weight="650" fill="#14202b">F (N)</text>';
     if (bach) {
       var d = datosGrafica();
@@ -1002,7 +1003,7 @@
         s += '<path d="M' + xa + ' ' + yy + ' L' + xb + ' ' + yy + ' M' + xa + ' ' + (yy - 5) + ' l0 10 M' + xb + ' ' + (yy - 5) + ' l0 10" stroke="#14202b" stroke-width="1.5" fill="none"/>';
         s += '<circle cx="' + gx(q.x, R) + '" cy="' + yy + '" r="4.5" fill="#b3261e" stroke="#fff" stroke-width="1.6"/>';
       });
-      if (cu.ajuste) s += '<text x="' + (x1 - 4) + '" y="' + (y0 - 12) + '" text-anchor="end" font-size="15" font-weight="650" fill="#14305c">pendiente = ' + coma(cu.ajuste.b * 1000, 1) + ' N/m</text>';
+      if (cu.ajuste) s += '<text x="' + (x1 - 4) + '" y="' + (y0 - 12) + '" text-anchor="end" font-size="15" font-weight="650" fill="#14305c">' + _t('pendiente = {v} N/m', { v: coma(cu.ajuste.b * 1000, 1) }) + '</text>';
     } else {
       if (cu.puntos.length === 5) {
         var pend = cu.pendiente == null ? pendienteOrigen(datosGrafica()) * (0.82) : cu.pendiente;
@@ -1031,8 +1032,8 @@
     q = { x: Math.round(q.x / (R.dx / 2)) * (R.dx / 2), y: Math.round(q.y / (R.dy / 2)) * (R.dy / 2) };
     var obj = datosGrafica()[i];
     q.ok = Math.abs(q.x - obj.x) <= R.dx && Math.abs(q.y - obj.y) <= R.dy;
-    if (q.ok) { q.x = obj.x; q.y = obj.y; cu.puntos.push(q); tecnico('bien', 'Punto de ' + FILAS[i + 1].m + ' g bien colocado.'); }
-    else tecnico('mal', 'Ese punto no está en (' + cu.dl[i + 1].v + ' mm; ' + cu.F[i + 1].v + ' N). Mira bien las cuadrículas de cada eje y vuelve a tocar.');
+    if (q.ok) { q.x = obj.x; q.y = obj.y; cu.puntos.push(q); tecnico('bien', _t('Punto de {m} g bien colocado.', { m: FILAS[i + 1].m })); }
+    else tecnico('mal', _t('Ese punto no está en ({dl} mm; {F} N). Mira bien las cuadrículas de cada eje y vuelve a tocar.', { dl: cu.dl[i + 1].v, F: cu.F[i + 1].v }));
     pintarCuaderno();
   }
   function enlazarGrafica() {
@@ -1071,29 +1072,29 @@
   }
   function comprobarRecta() {
     var buena = pendienteOrigen(datosGrafica()), err = Math.abs(cu.pendiente / buena - 1);
-    if (err <= 0.04) { cu.rectaOk = true; tecnico('bien', 'Buena recta: pasa por el origen y deja los puntos repartidos a los dos lados. Ahora saca k de su pendiente.'); }
-    else tecnico('mal', 'La recta va ' + (cu.pendiente > buena ? 'por encima' : 'por debajo') + ' de la mayoría de los puntos. Gírala un poco ' + (cu.pendiente > buena ? 'hacia abajo' : 'hacia arriba') + '.');
+    if (err <= 0.04) { cu.rectaOk = true; tecnico('bien', _t('Buena recta: pasa por el origen y deja los puntos repartidos a los dos lados. Ahora saca k de su pendiente.')); }
+    else tecnico('mal', _t(cu.pendiente > buena ? 'La recta va por encima de la mayoría de los puntos. Gírala un poco hacia abajo.' : 'La recta va por debajo de la mayoría de los puntos. Gírala un poco hacia arriba.'));
     pintarCuaderno();
   }
 
   // ----- k -----
   function htmlK() {
-    var bach = st.curso === 'bach', h = '<div class="sub">Constante elástica</div>';
+    var bach = st.curso === 'bach', h = '<div class="sub">' + _t('Constante elástica') + '</div>';
     if (bach) {
       var A = cu.ajuste;
-      h += '<p class="obj" style="padding-top:0">Ajuste: pendiente = ' + coma(A.b, 5) + ' ± ' + coma(A.ub, 5) + ' N/mm; ordenada = ' + coma(A.a, 4) + ' ± ' + coma(A.ua, 4) + ' N.</p>';
+      h += '<p class="obj" style="padding-top:0">' + _t('Ajuste: pendiente = {b} ± {ub} N/mm; ordenada = {a} ± {ua} N.', { b: coma(A.b, 5), ub: coma(A.ub, 5), a: coma(A.a, 4), ua: coma(A.ua, 4) }) + '</p>';
       h += '<div class="linea-k"><label for="k-v">k =</label>' + caja('k-v', cu.k) + '<label for="k-u">±</label>' + caja('k-u', cu.uk) + '<span>N/m</span></div>';
-      h += '<p class="obj">¿La ordenada en el origen es compatible con cero?</p><div class="opciones" role="radiogroup">' +
-        ['Sí: cero cabe dentro de su incertidumbre', 'No: hay una fuerza que no se ha tenido en cuenta'].map(function (s, i) {
+      h += '<p class="obj">' + _t('¿La ordenada en el origen es compatible con cero?') + '</p><div class="opciones" role="radiogroup">' +
+        ['Sí: cero cabe dentro de su incertidumbre', 'No: hay una fuerza que no se ha tenido en cuenta'].map(function (s, i) { s = _t(s);
           var marc = cu.compat === (i === 0), cls = cu.compat == null || !marc ? '' : (i === 0) === compatible() ? 'bien' : 'mal';
           return '<label class="' + cls + '"><input type="radio" name="compat" value="' + i + '"' + (marc ? ' checked' : '') + '>' + s + '</label>';
         }).join('') + '</div>';
     } else {
-      h += '<p class="obj" style="padding-top:0">Lee un punto de la recta lejos del origen y divide: k = F / Δl, con Δl en metros.</p>';
+      h += '<p class="obj" style="padding-top:0">' + _t('Lee un punto de la recta lejos del origen y divide: k = F / Δl, con Δl en metros.') + '</p>';
       h += '<div class="linea-k"><label for="k-v">k =</label>' + caja('k-v', cu.k) + '<span>N/m</span></div>';
       if (cu.k.ok) {
-        h += '<p class="obj">¿Qué medida es la menos fiable?</p><div class="opciones" role="radiogroup">' +
-          ['La de 20 g: su Δl es el más pequeño y 1 mm de error pesa más', 'La de 60 g: está en medio de la recta', 'La de 100 g: es la que más estira el muelle'].map(function (s, i) {
+        h += '<p class="obj">' + _t('¿Qué medida es la menos fiable?') + '</p><div class="opciones" role="radiogroup">' +
+          ['La de 20 g: su Δl es el más pequeño y 1 mm de error pesa más', 'La de 60 g: está en medio de la recta', 'La de 100 g: es la que más estira el muelle'].map(function (s, i) { s = _t(s);
             var cls = cu.fiable === i ? (i === 0 ? 'bien' : 'mal') : '';
             return '<label class="' + cls + '"><input type="radio" name="fiable" value="' + i + '"' + (cu.fiable === i ? ' checked' : '') + '>' + s + '</label>';
           }).join('') + '</div>';
@@ -1102,7 +1103,7 @@
     if (kHecha()) {
       var d1 = dlDe(1), d5 = dlDe(5), u = bach ? .7 : 1;
       h += '<div class="res"><b>k = ' + (bach ? cu.k.v + ' ± ' + cu.uk.v : cu.k.v) + ' N/m</b></div>';
-      h += '<div class="fia"><b>¿Cuánto te fías?</b> Δl lleva un ' + Math.round(u / d1 * 100) + '&nbsp;% de incertidumbre con 20 g y un ' + Math.round(u / d5 * 100) + '&nbsp;% con 100 g. ' + (bach ? 'La ordenada es compatible con cero: la recta pasa por el origen.' : 'Por eso la recta se fía más de los puntos con más carga.') + '</div>';
+      h += '<div class="fia">' + _t('<b>¿Cuánto te fías?</b> Δl lleva un {a}&nbsp;% de incertidumbre con 20 g y un {b}&nbsp;% con 100 g.', { a: Math.round(u / d1 * 100), b: Math.round(u / d5 * 100) }) + ' ' + (bach ? _t('La ordenada es compatible con cero: la recta pasa por el origen.') : _t('Por eso la recta se fía más de los puntos con más carga.')) + '</div>';
     }
     return h;
   }
@@ -1111,64 +1112,64 @@
   function comprobarK() {
     var c = cu.k, v = num(c.v), bien = kRecta(); c.ok = false; c.rara = false;
     if (c.v === '') return;
-    if (isNaN(v)) { c.rara = true; return tecnico('mal', 'Escribe solo el número, en N/m.'); }
+    if (isNaN(v)) { c.rara = true; return tecnico('mal', _t('Escribe solo el número, en N/m.')); }
     var tol = st.curso === 'bach' ? 0.006 : 0.03;
     if (Math.abs(v / bien - 1) <= tol) {
-      if (st.curso === 'bach' && decimales(c.v) !== 1 && bien < 100) { c.rara = true; return tecnico('mal', 'Redondea k a la misma cifra decimal que su incertidumbre (una cifra decimal).'); }
-      c.ok = true; return tecnico('bien', 'k correcta: ' + coma(bien, 1) + ' N/m.' + (st.curso === 'eso' ? ' Ahora piensa qué medida es la menos fiable.' : ''));
+      if (st.curso === 'bach' && decimales(c.v) !== 1 && bien < 100) { c.rara = true; return tecnico('mal', _t('Redondea k a la misma cifra decimal que su incertidumbre (una cifra decimal).')); }
+      c.ok = true; return tecnico('bien', _t('k correcta: {v} N/m.', { v: coma(bien, 1) }) + (st.curso === 'eso' ? ' ' + _t('Ahora piensa qué medida es la menos fiable.') : ''));
     }
     c.rara = true;
-    if (Math.abs(v / (bien / 1000) - 1) <= 0.05) return tecnico('mal', 'Has dejado Δl en milímetros: k sale en N/mm. Pásalo a N/m (1 m = 1000 mm).');
-    if (Math.abs(v * bien / 1000 - 1) <= 0.08 || Math.abs(v * bien - 1) <= 0.08) return tecnico('mal', 'Has dividido al revés: k = F / Δl.');
-    return tecnico('mal', 'No sale la pendiente de tu recta (' + (st.curso === 'bach' ? 'la del ajuste' : 'elige un punto lejos del origen') + ').');
+    if (Math.abs(v / (bien / 1000) - 1) <= 0.05) return tecnico('mal', _t('Has dejado Δl en milímetros: k sale en N/mm. Pásalo a N/m (1 m = 1000 mm).'));
+    if (Math.abs(v * bien / 1000 - 1) <= 0.08 || Math.abs(v * bien - 1) <= 0.08) return tecnico('mal', _t('Has dividido al revés: k = F / Δl.'));
+    return tecnico('mal', _t(st.curso === 'bach' ? 'No sale la pendiente de tu recta (la del ajuste).' : 'No sale la pendiente de tu recta (elige un punto lejos del origen).'));
   }
   function comprobarUk() {
     var c = cu.uk, v = num(c.v), bien = cu.ajuste.ub * 1000; c.ok = false; c.rara = false;
     if (c.v === '') return;
-    if (isNaN(v) || v <= 0) { c.rara = true; return tecnico('mal', 'La incertidumbre es un número positivo, en N/m.'); }
+    if (isNaN(v) || v <= 0) { c.rara = true; return tecnico('mal', _t('La incertidumbre es un número positivo, en N/m.')); }
     var cifras = String(c.v).replace(/^[0,.]+/, '').replace(/[,.]/, '').length;
     var redond = Math.max(0.1, +bien.toPrecision(1));
-    if (Math.abs(v - redond) < 1e-6 || Math.abs(v - Math.max(0.1, +bien.toPrecision(2))) < 1e-6 || (v >= bien * .7 && v <= bien * 1.6 && cifras <= 2)) { c.ok = true; return tecnico('bien', 'u(k) = ' + coma(redond, decimales(String(redond))) + ' N/m: k se conoce con un ' + coma(redond / kRecta() * 100, 1) + ' % de incertidumbre.'); }
+    if (Math.abs(v - redond) < 1e-6 || Math.abs(v - Math.max(0.1, +bien.toPrecision(2))) < 1e-6 || (v >= bien * .7 && v <= bien * 1.6 && cifras <= 2)) { c.ok = true; return tecnico('bien', _t('u(k) = {u} N/m: k se conoce con un {p} % de incertidumbre.', { u: coma(redond, decimales(String(redond))), p: coma(redond / kRecta() * 100, 1) })); }
     c.rara = true;
-    if (Math.abs(v / (bien / 1000) - 1) < .5) return tecnico('mal', 'Pasa también la incertidumbre de la pendiente a N/m.');
-    return tecnico('mal', 'Usa la incertidumbre de la pendiente del ajuste, en N/m, con una o dos cifras significativas.');
+    if (Math.abs(v / (bien / 1000) - 1) < .5) return tecnico('mal', _t('Pasa también la incertidumbre de la pendiente a N/m.'));
+    return tecnico('mal', _t('Usa la incertidumbre de la pendiente del ajuste, en N/m, con una o dos cifras significativas.'));
   }
 
   // ----- Reto: objeto misterioso -----
   function htmlReto() {
-    var r = cu.reto, h = '<div class="sub">Reto: objeto misterioso</div>';
-    h += '<p class="obj" style="padding-top:0">Cuelga el objeto con suavidad y usa el muelle como dinamómetro para hallar su masa.</p>';
+    var r = cu.reto, h = '<div class="sub">' + _t('Reto: objeto misterioso') + '</div>';
+    h += '<p class="obj" style="padding-top:0">' + _t('Cuelga el objeto con suavidad y usa el muelle como dinamómetro para hallar su masa.') + '</p>';
     h += '<table class="cu"><tr><th>l<small>mm</small></th><th>Δl<small>mm</small></th><th>F = k · Δl<small>N</small></th><th>m = F / g<small>g</small></th></tr>' +
       '<tr><td>' + caja('r-l', r.l) + '</td><td>' + caja('r-dl', r.dl) + '</td><td>' + caja('r-F', r.F) + '</td><td>' + caja('r-m', r.m) + '</td></tr></table>';
     if (r.m.ok) {
       var real = datos().obj, mv = num(r.m.v), dif = Math.abs(mv - real) / real * 100;
-      h += '<div class="res"><b>m = ' + r.m.v + ' g</b> · la balanza del técnico marca ' + coma(real, 1) + ' g (te desvías un ' + coma(dif, 1) + ' %)</div>';
+      h += '<div class="res"><b>m = ' + r.m.v + ' g</b> · ' + _t('la balanza del técnico marca {v} g (te desvías un {d} %)', { v: coma(real, 1), d: coma(dif, 1) }) + '</div>';
     }
     return h;
   }
   function comprobarReto(campo) {
     var r = cu.reto, c = r[campo], v = num(c.v); c.ok = false; c.rara = false;
     if (c.v === '') return;
-    if (isNaN(v)) { c.rara = true; return tecnico('mal', 'Escribe solo el número.'); }
+    if (isNaN(v)) { c.rara = true; return tecnico('mal', _t('Escribe solo el número.')); }
     var k = num(cu.k.v);
     if (campo === 'l') {
-      if (fis.carga !== 'obj') { c.rara = true; return tecnico('mal', 'Cuelga primero el objeto misterioso: arrástralo al gancho y acompáñalo.'); }
-      if (em().deformado) { c.rara = true; return tecnico('mal', 'El muelle está deformado: pide un muelle nuevo.'); }
-      if (fis.anim || fis.mano != null || amplitud() >= .15) { c.rara = true; return tecnico('mal', 'Espera a que deje de oscilar.'); }
-      if (Math.abs(v * 2 - Math.round(v * 2)) > 1e-6) { c.rara = true; return tecnico('mal', 'Termina en ,0 o en ,5: es lo que aprecia la regla.'); }
-      if (Math.abs(v - fis.x) <= .75) { c.ok = true; return tecnico('bien', 'Lectura válida.'); }
-      c.rara = true; return tecnico('mal', 'No coincide con el índice: mira la vista ampliada con el ojo a su altura.');
+      if (fis.carga !== 'obj') { c.rara = true; return tecnico('mal', _t('Cuelga primero el objeto misterioso: arrástralo al gancho y acompáñalo.')); }
+      if (em().deformado) { c.rara = true; return tecnico('mal', _t('El muelle está deformado: pide un muelle nuevo.')); }
+      if (fis.anim || fis.mano != null || amplitud() >= .15) { c.rara = true; return tecnico('mal', _t('Espera a que deje de oscilar.')); }
+      if (Math.abs(v * 2 - Math.round(v * 2)) > 1e-6) { c.rara = true; return tecnico('mal', _t('Termina en ,0 o en ,5: es lo que aprecia la regla.')); }
+      if (Math.abs(v - fis.x) <= .75) { c.ok = true; return tecnico('bien', _t('Lectura válida.')); }
+      c.rara = true; return tecnico('mal', _t('No coincide con el índice: mira la vista ampliada con el ojo a su altura.'));
     }
-    if (campo === 'dl') { if (!r.l.ok) return; var b = num(r.l.v) - lDe(0); if (Math.abs(v - b) < .06) { c.ok = true; return tecnico('bien', 'Δl correcto.'); } c.rara = true; return tecnico('mal', 'Δl = l − l₀, con tu l₀ de la primera fila.'); }
+    if (campo === 'dl') { if (!r.l.ok) return; var b = num(r.l.v) - lDe(0); if (Math.abs(v - b) < .06) { c.ok = true; return tecnico('bien', _t('Δl correcto.')); } c.rara = true; return tecnico('mal', _t('Δl = l − l₀, con tu l₀ de la primera fila.')); }
     if (campo === 'F') {
       if (!r.dl.ok) return; var bf = k * num(r.dl.v) / 1000;
-      if (Math.abs(v / bf - 1) < .01) { c.ok = true; return tecnico('bien', 'F = k · Δl = ' + coma(bf, 3) + ' N.'); }
-      c.rara = true; if (Math.abs(v / (k * num(r.dl.v)) - 1) < .01) return tecnico('mal', 'Pasa Δl a metros antes de multiplicar.'); return tecnico('mal', 'F = k · Δl, con tu k y Δl en metros.');
+      if (Math.abs(v / bf - 1) < .01) { c.ok = true; return tecnico('bien', _t('F = k · Δl = {v} N.', { v: coma(bf, 3) })); }
+      c.rara = true; if (Math.abs(v / (k * num(r.dl.v)) - 1) < .01) return tecnico('mal', _t('Pasa Δl a metros antes de multiplicar.')); return tecnico('mal', _t('F = k · Δl, con tu k y Δl en metros.'));
     }
     if (campo === 'm') {
       if (!r.F.ok) return; var bm = num(r.F.v) / G * 1000;
-      if (Math.abs(v / bm - 1) < .01) { c.ok = true; return tecnico('bien', 'Muy bien: has usado el muelle como dinamómetro.'); }
-      c.rara = true; if (Math.abs(v / (bm / 1000) - 1) < .01) return tecnico('mal', 'Eso está en kilogramos: pásalo a gramos.'); return tecnico('mal', 'm = F / g.');
+      if (Math.abs(v / bm - 1) < .01) { c.ok = true; return tecnico('bien', _t('Muy bien: has usado el muelle como dinamómetro.')); }
+      c.rara = true; if (Math.abs(v / (bm / 1000) - 1) < .01) return tecnico('mal', _t('Eso está en kilogramos: pásalo a gramos.')); return tecnico('mal', _t('m = F / g.'));
     }
   }
 
@@ -1188,11 +1189,11 @@
       inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); confirmar(inp); } });
       inp.addEventListener('change', function () { confirmar(inp); });
     });
-    col.querySelectorAll('input[name=fiable]').forEach(function (r) { r.onchange = function () { cu.fiable = +r.value; tecnico(cu.fiable === 0 ? 'bien' : 'mal', cu.fiable === 0 ? 'Eso es: con 20 g, ± 1 mm es mucho comparado con Δl. Con más carga, el mismo error pesa menos.' : 'Piensa en el error relativo: ± 1 mm frente a un Δl pequeño o grande.'); pintarTodo(); }; });
-    col.querySelectorAll('input[name=compat]').forEach(function (r) { r.onchange = function () { cu.compat = r.value === '0'; var ok = cu.compat === compatible(); if (!ok) cu.compat = null; tecnico(ok ? 'bien' : 'mal', ok ? (compatible() ? 'Correcto: |ordenada| < 2 · u(ordenada); la recta pasa por el origen, como dice la ley de Hooke.' : 'Correcto: la ordenada no es compatible con cero.') : 'Compara la ordenada con su incertidumbre: ¿cabe el cero dentro de ± 2 u?'); pintarTodo(); }; });
+    col.querySelectorAll('input[name=fiable]').forEach(function (r) { r.onchange = function () { cu.fiable = +r.value; tecnico(cu.fiable === 0 ? 'bien' : 'mal', _t(cu.fiable === 0 ? 'Eso es: con 20 g, ± 1 mm es mucho comparado con Δl. Con más carga, el mismo error pesa menos.' : 'Piensa en el error relativo: ± 1 mm frente a un Δl pequeño o grande.')); pintarTodo(); }; });
+    col.querySelectorAll('input[name=compat]').forEach(function (r) { r.onchange = function () { cu.compat = r.value === '0'; var ok = cu.compat === compatible(); if (!ok) cu.compat = null; tecnico(ok ? 'bien' : 'mal', _t(ok ? (compatible() ? 'Correcto: |ordenada| < 2 · u(ordenada); la recta pasa por el origen, como dice la ley de Hooke.' : 'Correcto: la ordenada no es compatible con cero.') : 'Compara la ordenada con su incertidumbre: ¿cabe el cero dentro de ± 2 u?')); pintarTodo(); }; });
     var b;
     if ((b = $('#b-recta'))) b.onclick = comprobarRecta;
-    if ((b = $('#b-ajuste'))) b.onclick = function () { cu.ajuste = minimosCuadrados(datosGrafica()); tecnico('info', 'La recta de mínimos cuadrados no tiene por qué pasar por el origen: mira su ordenada.'); pintarCuaderno(); };
+    if ((b = $('#b-ajuste'))) b.onclick = function () { cu.ajuste = minimosCuadrados(datosGrafica()); tecnico('info', _t('La recta de mínimos cuadrados no tiene por qué pasar por el origen: mira su ordenada.')); pintarCuaderno(); };
     if ((b = $('#b-csv'))) b.onclick = exportarCSV;
     if ((b = $('#b-ampliar'))) b.onclick = function () { cu.grafGrande = !cu.grafGrande; pintarCuaderno(); var n = $('#b-ampliar'); if (n) n.focus(); };
     if ((b = $('#b-nuevo'))) b.onclick = muelleNuevo;
@@ -1219,9 +1220,9 @@
     pintarMandos(); dibujarDinamico();
   }
   function exportarCSV() {
-    var filas = [['m (g)', 'l (mm)', 'Δl (mm)', 'F (N)']];
-    FILAS.forEach(function (f, i) { filas.push([f.t === 'des' ? '0 (al final)' : f.m, cu.l[i].v, f.t ? '' : cu.dl[i].v, f.t ? '' : cu.F[i].v]); });
-    if (cu.k.v) filas.push([], ['k (N/m)', cu.k.v, st.curso === 'bach' ? 'u(k) (N/m)' : '', st.curso === 'bach' ? cu.uk.v : '']);
+    var filas = [[_t('m (g)'), _t('l (mm)'), _t('Δl (mm)'), _t('F (N)')]];
+    FILAS.forEach(function (f, i) { filas.push([f.t === 'des' ? _t('0 (al final)') : f.m, cu.l[i].v, f.t ? '' : cu.dl[i].v, f.t ? '' : cu.F[i].v]); });
+    if (cu.k.v) filas.push([], [_t('k (N/m)'), cu.k.v, st.curso === 'bach' ? _t('u(k) (N/m)') : '', st.curso === 'bach' ? cu.uk.v : '']);
     var csv = '﻿' + filas.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c) + '"'; }).join(';'); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'hooke-' + st.muelle.toLowerCase() + '.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -1231,8 +1232,8 @@
     fis.carga = 'nada'; fis.portaEn = 'caja'; fis.objEn = 'mesa'; fis.n = 0; fis.x = em().l0p; fis.v = 0; fis.anim = null; fis.mano = null;
     // las medidas aceptadas con el muelle sano siguen valiendo para otro igual; la de descarga, no
     cu.l[6] = { v: '', ok: false };
-    tecnico('info', 'Muelle nuevo, igual que el anterior. Las pesas están otra vez en la caja. Esta vez acompaña la carga con la mano.');
-    pintarTodo(); despertar(); anunciar('Muelle nuevo colgado.');
+    tecnico('info', _t('Muelle nuevo, igual que el anterior. Las pesas están otra vez en la caja. Esta vez acompaña la carga con la mano.'));
+    pintarTodo(); despertar(); anunciar(_t('Muelle nuevo colgado.'));
   }
 
   // ===== Cabecera =====
@@ -1243,6 +1244,7 @@
     s.innerHTML = ids.map(function (id) { return '<option value="' + id + '"' + (id === st.muelle ? ' selected' : '') + '>' + nombreMuelle(id) + '</option>'; }).join('');
     var u = new URL(location.href); u.search = '';
     u.searchParams.set('nivel', st.nivel); u.searchParams.set('curso', st.curso); u.searchParams.set('muelle', st.muelle);
+    if (i18n.lang !== 'es') u.searchParams.set('lang', i18n.lang);
     $('#enlace-clase').value = u.toString();
     try { history.replaceState(null, '', '?' + u.searchParams.toString()); } catch (e) { }
   }
@@ -1257,7 +1259,7 @@
     st.muelle = id;
     reiniciarFisica(); reiniciarCuaderno(); st.ojo = em().l0p + 9;
     dibujarRegla(); dibujarRegleta(); pintarCabecera(); pintarTodo(); despertar();
-    anunciar('Colgado el ' + nombreMuelle(id).toLowerCase() + '.');
+    anunciar(_t('Colgado: {n}.', { n: nombreMuelle(id) }));
   }
   document.querySelectorAll('#nivel button').forEach(function (b) {
     b.onclick = function () { if (st.nivel === b.dataset.v) return; st.nivel = b.dataset.v; st.muelle = st.nivel === 'guiada' ? 'A' : '1'; empezar(false); };
@@ -1266,13 +1268,13 @@
     b.onclick = function () { if (st.curso === b.dataset.v) return; st.curso = b.dataset.v; reiniciarCuaderno(); pintarCabecera(); pintarTodo(); };
   });
   $('#muelle').onchange = function () { cambiarMuelle(this.value); };
-  $('#b-reiniciar').onclick = function () { empezar(true); anunciar('Práctica reiniciada.'); };
+  $('#b-reiniciar').onclick = function () { empezar(true); anunciar(_t('Práctica reiniciada.')); };
   $('#b-pantalla').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
   $('#b-ajustes').onclick = function () { var p = $('#pop-ajustes'); p.hidden = !p.hidden; this.setAttribute('aria-expanded', !p.hidden); };
   $('#b-copiar').onclick = function () {
     var i = $('#enlace-clase'), b = this;
     (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(function () { i.select(); document.execCommand('copy'); });
-    b.textContent = '✓ Copiado'; setTimeout(function () { b.textContent = 'Copiar enlace'; }, 1600);
+    b.textContent = _t('✓ Copiado'); setTimeout(function () { b.textContent = _t('Copiar enlace'); }, 1600);
   };
   document.addEventListener('click', function (ev) { var p = $('#pop-ajustes'); if (!p.hidden && !ev.target.closest('.menu-ajustes')) { p.hidden = true; $('#b-ajustes').setAttribute('aria-expanded', 'false'); } });
   document.querySelectorAll('.pestanas button').forEach(function (b) {
