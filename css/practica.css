@@ -152,3 +152,10 @@ table.cu{border-collapse:collapse;width:100%}
   .caja{width:62px}
   .pop{position:fixed;left:10px;right:10px;top:60px;width:auto}
 }
+
+/* Sello: enlace a simulaciencia.es y, tras una rayita, iconos de Instagram y Bluesky */
+.sello { padding-right: 4px; gap: 2px; }
+.sello-web { display: flex; align-items: center; gap: 7px; padding-right: 5px; color: inherit; text-decoration: none; }
+.sello-sep { flex: none; width: 1px; height: 16px; background: var(--linea); margin-right: 2px; }
+.sello-red { flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: inherit; text-decoration: none; }
+.sello-red:hover, .sello-red:focus-visible { color: var(--toque); }
