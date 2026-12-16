@@ -472,7 +472,7 @@
     else if (fis.carga === 'obj') objeto(gm0, SX, yi + 3);
     if (fis.carga !== 'nada') {
       var zona = el('rect', { x: SX - 34, y: yi, width: 68, height: largoCarga() * K + 6, fill: 'transparent' }, g);
-      zona.style.cursor = 'grab';
+      zona.style.cursor = 'pointer';
     }
 
     // Mano que sostiene la carga: cuánto peso nota
@@ -1011,7 +1011,7 @@
         var xe2 = R.xm * .96, ye = pend * xe2;
         if (ye > R.ym * .96) { ye = R.ym * .96; xe2 = ye / pend; }
         s += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + gx(xe2, R) + '" y2="' + gy(ye, R) + '" stroke="#14305c" stroke-width="2"/>';
-        if (!cu.rectaOk) s += '<circle id="asa" cx="' + gx(xe2, R) + '" cy="' + gy(ye, R) + '" r="9" fill="#fff" stroke="#005a80" stroke-width="2.5" style="cursor:grab"/>';
+        if (!cu.rectaOk) s += '<circle id="asa" cx="' + gx(xe2, R) + '" cy="' + gy(ye, R) + '" r="9" fill="#fff" stroke="#005a80" stroke-width="2.5" style="cursor:pointer"/>';
       }
       cu.puntos.forEach(function (q) {
         var px = gx(q.x, R), py = gy(q.y, R);
